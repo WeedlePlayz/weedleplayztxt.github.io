@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Message UI</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at center, #050510, #000000 80%);
+        font-family: "Segoe UI", sans-serif;
+        overflow: hidden;
+        color: #00eaff;
+    }
+
+    #container {
+        perspective: 1000px;
+    }
+
+    #card {
+        padding: 30px 50px;
+        border-radius: 20px;
+        background: rgba(0, 20, 40, 0.6);
+        border: 1px solid rgba(0, 234, 255, 0.3);
+        backdrop-filter: blur(12px);
+        font-size: 1.8rem;
+        text-align: center;
+        max-width: 700px;
+        box-shadow:
+            0 0 20px rgba(0, 234, 255, 0.3),
+            0 0 60px rgba(0, 234, 255, 0.15);
+        transform-style: preserve-3d;
+        transition: transform 0.6s ease;
+    }
+
+    #text {
+        display: inline-block;
+        border-right: 2px solid #00eaff;
+        padding-right: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        animation: glow 2s infinite;
+    }
+
+    @keyframes glow {
+        0%, 100% { text-shadow: 0 0 5px #00eaff, 0 0 15px #00eaff; }
+        50% { text-shadow: 0 0 20px #00eaff, 0 0 40px #00eaff; }
+    }
+
+    .spin {
+        transform: rotateY(90deg) scale(0.9);
+    }
+
+    body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(0,234,255,0.05) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(0,234,255,0.05) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="container">
+    <div id="card">
+        <span id="text"></span>
+    </div>
+</div>
+
+<script>
+const firstMessage = "Roblox coming tomorrow, have to fix bugs.";
+
+const messages = [
+    "Weedlesgames is the best.",
+    "A students are inventors",
+    "Kade has big teeth according to many sources",
+    "Adolf clicker is educational",
+    "I support communism",
+    "I wish we could go back to the 1940s",
+    "play weedleplayz clicker NOW",
+    "sub to weedleplayz",
+    "Pokerations got terminated haha"
+];
+
+let lastIndex = -1;
+let isFirst = true;
+
+const textEl = document.getElementById("text");
+const card = document.getElementById("card");
+
+function getRandomMessage() {
+    let newIndex;
+    do {
+        newIndex = Math.floor(Math.random() * messages.length);
+    } while (newIndex === lastIndex);
+    lastIndex = newIndex;
+    return messages[newIndex];
+}
+
+function typeMessage(message, i = 0) {
+    if (i < message.length) {
+        textEl.textContent += message.charAt(i);
+        setTimeout(() => typeMessage(message, i + 1), 35);
+    } else {
+        setTimeout(nextMessage, 2000);
+    }
+}
+
+function nextMessage() {
+    card.classList.add("spin");
+
+    setTimeout(() => {
+        textEl.textContent = "";
+
+        let msg;
+        if (isFirst) {
+            msg = firstMessage;
+            isFirst = false;
+        } else {
+            msg = getRandomMessage();
+        }
+
+        card.style.transition = "none";
+        card.style.transform = "rotateY(-90deg) scale(0.9)";
+
+        setTimeout(() => {
+            card.style.transition = "transform 0.6s ease";
+            card.style.transform = "rotateY(0deg) scale(1)";
+            typeMessage(msg);
+        }, 50);
+
+    }, 300);
+}
+
+// start with first message immediately
+typeMessage(firstMessage);
+isFirst = false;
+</script>
+
+</body>
+</html>
